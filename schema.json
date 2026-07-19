@@ -1,0 +1,64 @@
+{
+  "$defs": {
+    "NormalizedBid": {
+      "properties": {
+        "vendor_name": {
+          "title": "Vendor Name",
+          "type": "string"
+        },
+        "total_cost_inr": {
+          "title": "Total Cost Inr",
+          "type": "number"
+        },
+        "warranty_years": {
+          "title": "Warranty Years",
+          "type": "integer"
+        },
+        "installation_included": {
+          "title": "Installation Included",
+          "type": "boolean"
+        },
+        "taxes_included": {
+          "title": "Taxes Included",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "vendor_name",
+        "total_cost_inr",
+        "warranty_years",
+        "installation_included",
+        "taxes_included"
+      ],
+      "title": "NormalizedBid",
+      "type": "object"
+    },
+    "HazardousWeightEstimate": {
+      "properties": {
+        "estimated_weight_kg": {
+          "title": "Estimated Weight Kg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "estimated_weight_kg"
+      ],
+      "title": "HazardousWeightEstimate",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "bids": {
+      "items": {
+        "$ref": "#/$defs/NormalizedBid"
+      },
+      "title": "Bids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "bids"
+  ],
+  "title": "NormalizedBidList",
+  "type": "object"
+}

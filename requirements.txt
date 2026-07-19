@@ -1,0 +1,7 @@
+supabase
+python-dotenv
+pg8000
+streamlit
+pandas
+matplotlib
+
