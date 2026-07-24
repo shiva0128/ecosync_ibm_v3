@@ -10,6 +10,11 @@ import pg8000.native
 # Load environment variables
 load_dotenv()
 
+# Logo SVG Definitions for EcoSync
+LOGO_SIDEBAR = '<div style="display: flex; align-items: center; margin-bottom: 20px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 50" width="160" height="34" style="vertical-align: middle;"><defs><linearGradient id="logo-grad-side" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10B981" /><stop offset="100%" stop-color="#0284C7" /></linearGradient></defs><g transform="translate(5, 5)"><path d="M 20,4 A 16,16 0 0,1 36,20 A 16,16 0 0,1 27,33 L 25,30 A 12,12 0 0,0 32,20 A 12,12 0 0,0 20,8 L 20,12 L 14,7 L 20,2 Z" fill="url(#logo-grad-side)" /><path d="M 20,36 A 16,16 0 0,1 4,20 A 16,16 0 0,1 13,7 L 15,10 A 12,12 0 0,0 8,20 A 12,12 0 0,0 20,32 L 20,28 L 26,33 L 20,38 Z" fill="url(#logo-grad-side)" /><path d="M 17,20 C 17,14 20,14 23,17 C 23,23 20,23 17,20 Z" fill="#10B981" /><path d="M 23,20 C 23,26 20,26 17,23 C 17,17 20,17 23,20 Z" fill="#0284C7" /></g><text x="55" y="34" font-family=\'Outfit\', sans-serif font-size="28" font-weight="700" fill="#1E293B">Eco<tspan fill="#10B981">Sync</tspan></text></svg></div>'
+
+LOGO_HERO = '<div style="display: flex; justify-content: center; margin-bottom: 25px; width: 100%;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 50" width="220" height="46"><defs><linearGradient id="logo-grad-hero" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10B981" /><stop offset="100%" stop-color="#0284C7" /></linearGradient></defs><g transform="translate(5, 5)"><path d="M 20,4 A 16,16 0 0,1 36,20 A 16,16 0 0,1 27,33 L 25,30 A 12,12 0 0,0 32,20 A 12,12 0 0,0 20,8 L 20,12 L 14,7 L 20,2 Z" fill="url(#logo-grad-hero)" /><path d="M 20,36 A 16,16 0 0,1 4,20 A 16,16 0 0,1 13,7 L 15,10 A 12,12 0 0,0 8,20 A 12,12 0 0,0 20,32 L 20,28 L 26,33 L 20,38 Z" fill="url(#logo-grad-hero)" /><path d="M 17,20 C 17,14 20,14 23,17 C 23,23 20,23 17,20 Z" fill="#10B981" /><path d="M 23,20 C 23,26 20,26 17,23 C 17,17 20,17 23,20 Z" fill="#0284C7" /></g><text x="55" y="34" font-family=\'Outfit\', sans-serif font-size="28" font-weight="700" fill="#1E293B">Eco<tspan fill="#10B981">Sync</tspan></text></svg></div>'
+
 # Set Streamlit page config
 st.set_page_config(
     page_title="EcoSync: Institutional Green Upgrades",
@@ -167,23 +172,17 @@ def render_financial_charts(qty, runtime, tariff, leg_watts, upg_watts, cost_uni
                     legacy_cumulative.append(leg_acc)
                     upgrade_cumulative.append(upg_acc)
             
-            fig, ax = plt.subplots(figsize=(8, 4.5))
-            fig.patch.set_facecolor('#1E293B')
-            ax.set_facecolor('#0F172A')
+            df_tco = pd.DataFrame({
+                'Legacy Setup': [v / 100000.0 for v in legacy_cumulative],
+                'EcoSync Upgrade': [v / 100000.0 for v in upgrade_cumulative]
+            }, index=years)
             
-            ax.plot(years, [v / 100000.0 for v in upgrade_cumulative], marker='o', color='#10B981', linewidth=2.5, label='EcoSync Upgrade')
-            ax.plot(years, [v / 100000.0 for v in legacy_cumulative], marker='x', color='#F97316', linewidth=2.5, label='Legacy Setup')
-            
-            ax.set_xlabel('Years', color='#94A3B8')
-            ax.set_ylabel('Expenditures (Lakh ₹)', color='#94A3B8')
-            ax.tick_params(colors='#94A3B8')
-            ax.grid(True, linestyle='--', alpha=0.1, color='#FFFFFF')
-            
-            leg = ax.legend(facecolor='#1E293B', edgecolor='none')
-            for text in leg.get_texts():
-                text.set_color('#F8FAFC')
-                
-            st.pyplot(fig)
+            st.line_chart(
+                df_tco,
+                color=['#F97316', '#10B981'],
+                height=320,
+                use_container_width=True
+            )
 
     with chart_col2:
         with st.container(border=True):
@@ -207,29 +206,18 @@ def render_financial_charts(qty, runtime, tariff, leg_watts, upg_watts, cost_uni
                 upgrade_maint_total = 0.0
                 upgrade_capex_total = capex
             
-            labels = ['Legacy Setup', 'EcoSync Upgrade']
-            capex_vals = np.array([legacy_capex_total, upgrade_capex_total]) / 100000.0
-            maint_vals = np.array([legacy_maint_total, upgrade_maint_total]) / 100000.0
-            energy_vals = np.array([legacy_energy_total, upgrade_energy_total]) / 100000.0
+            df_bar = pd.DataFrame({
+                'Capital Expense (CapEx)': [legacy_capex_total / 100000.0, upgrade_capex_total / 100000.0],
+                'Maintenance Cost': [legacy_maint_total / 100000.0, upgrade_maint_total / 100000.0],
+                'Energy Cost': [legacy_energy_total / 100000.0, upgrade_energy_total / 100000.0]
+            }, index=['Legacy Setup', 'EcoSync Upgrade'])
             
-            fig_bar, ax_bar = plt.subplots(figsize=(8, 4.5))
-            fig_bar.patch.set_facecolor('#1E293B')
-            ax_bar.set_facecolor('#0F172A')
-            
-            width = 0.4
-            ax_bar.bar(labels, capex_vals, width, label='Capital Expense (CapEx)', color='#3B82F6')
-            ax_bar.bar(labels, maint_vals, width, bottom=capex_vals, label='Maintenance Cost', color='#F97316')
-            ax_bar.bar(labels, energy_vals, width, bottom=capex_vals + maint_vals, label='Energy Cost', color='#10B981')
-            
-            ax_bar.set_ylabel('Total 5-Year Cost (Lakh ₹)', color='#94A3B8')
-            ax_bar.tick_params(colors='#94A3B8')
-            ax_bar.grid(True, linestyle='--', alpha=0.1, color='#FFFFFF')
-            
-            leg_bar = ax_bar.legend(facecolor='#1E293B', edgecolor='none')
-            for text in leg_bar.get_texts():
-                text.set_color('#F8FAFC')
-                
-            st.pyplot(fig_bar)
+            st.bar_chart(
+                df_bar,
+                color=['#3B82F6', '#F97316', '#10B981'],
+                height=320,
+                use_container_width=True
+            )
 
 # ----------------- AUTHENTICATION HELPERS -----------------
 def sign_in(email, password):
@@ -282,7 +270,7 @@ def sign_up(email, password, role, name, extra_val=""):
 
 # ----------------- SIDEBAR & NAVIGATION -----------------
 with st.sidebar:
-    st.markdown("<h2 style='margin-top:0px;'><span class='glow-text'>EcoSync</span></h2>", unsafe_allow_html=True)
+    st.markdown(LOGO_SIDEBAR, unsafe_allow_html=True)
     st.markdown("Facilitating Green Tech Upgrades & Circular Compliance Logistics")
     st.markdown("---")
     
@@ -404,13 +392,12 @@ if st.session_state.user is None:
     """, unsafe_allow_html=True)
 
     # Hero headline + subtitle (simple HTML — no deep nesting)
-    st.markdown("""
-    <div class="hero-container">
-        <div class="hero-badge">\u26a1 Real-Time B2B Circular Procurement</div>
-        <div class="hero-headline">Synchronize Infrastructure Upgrades with <span class="green-word">Circular Logistics</span></div>
-        <div class="hero-sub">Calculate your total cost of ownership (TCO) savings, list your hardware requirements in the B2B marketplace, and automatically route old hardware into verified recycler streams.</div>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(f"""<div class="hero-container">
+{LOGO_HERO}
+<div class="hero-badge">\u26a1 Real-Time B2B Circular Procurement</div>
+<div class="hero-headline">Synchronize Infrastructure Upgrades with <span class="green-word">Circular Logistics</span></div>
+<div class="hero-sub">Calculate your total cost of ownership (TCO) savings, list your hardware requirements in the B2B marketplace, and automatically route old hardware into verified recycler streams.</div>
+</div>""", unsafe_allow_html=True)
 
     # Stats bar as native Streamlit columns for reliability
     stat_c1, stat_c2, stat_c3, stat_c4 = st.columns(4)
